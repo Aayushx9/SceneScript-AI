@@ -1,0 +1,14 @@
+{
+  "fixture": "synthetic-frame-sampling-fixture.webm",
+  "fixture_type": "synthetic geometry; no real video semantics",
+  "duration_seconds": 5.0,
+  "sample_interval_seconds": 1.0,
+  "sampled_timestamps": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "pipeline_verified": "video decoding, RGB conversion, resize, timestamps"
+}

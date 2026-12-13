@@ -186,7 +186,17 @@ def analyze_video(video_path: str | Path, models: dict, interval_seconds: float 
     for segment in segments:
         segment["summary"] = generate_segment_summary(segment, models.get("tokenizer"),
                                                        models.get("language_model"))
+    from sklearn.decomposition import PCA
+    vectors = np.asarray([frame["embedding"] for frame in frames], dtype=float)
+    coordinates = PCA(n_components=2).fit_transform(vectors) if len(vectors) > 1 else np.zeros((1, 2))
+    visible_frames = []
+    for index, frame in enumerate(frames):
+        visible_frames.append({"timestamp": frame["timestamp"], "top_label": frame["top_label"],
+            "confidence": frame["confidence"], "labels": frame["labels"],
+            "pca_x": float(coordinates[index, 0]), "pca_y": float(coordinates[index, 1])})
     return {"frames": [{"timestamp": f["timestamp"], "top_label": f["top_label"],
                         "confidence": f["confidence"], "labels": f["labels"]} for f in frames],
+            "frame_images": [frame["image"] for frame in frames],
+            "frames_with_embeddings": visible_frames,
             "segments": segments, "duration_sampled": frames[-1]["timestamp"],
             "models": {"vision": "OpenAI CLIP ViT-B/32", "summary": "FLAN-T5"}}
